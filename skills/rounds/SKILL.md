@@ -26,7 +26,8 @@ These rules apply in every step.
   report.
 - **Act only through the actions in Step 4.** Do not request reviewers. Do not close or
   reopen a PR or an issue. Do not merge a PR that the user wrote. Do not push to a PR in
-  a repo outside the covered orgs. Post no PR comment except `@dependabot rebase`.
+  a repo outside the covered orgs. Post no PR comment except `@dependabot rebase`. The
+  one exception is a line that the user picks from the report (see 5c).
 - **Never force.** Remove a worktree with `git worktree remove`, never with `--force`.
   Delete a branch with `git branch -D` only after the SHA check in 4a. Merge with
   `--match-head-commit`. If git or gh refuses, skip the item and count it as skipped.
@@ -443,9 +444,13 @@ Say "go" for 1, name the numbers, or ask for details.
 ### 5c: After the report
 
 - **The user says "go" or names numbers**: do those lines. "Go" with no number is line 1.
-  The pick is the user's own request, so the rule "Act only through the actions in Step
-  4" does not block it. The other ground rules still apply. Before you post a comment or
-  a reply, show the draft. In **report** mode, do not act.
+  The pick is the user's own request. For the action that the line names, it lifts each
+  ban in the rule "Act only through the actions in Step 4". You can then merge the user's
+  own PR, request a reviewer, or close an issue. Do nothing that the line does not name.
+  The other ground rules still apply:
+  - Before a merge, do items 1, 3, and 4 of 4c.
+  - Before you post a comment or a reply, show the draft and wait for a yes.
+  - In **report** mode, do not act.
 - **The user asks for details**: answer from the gather file, for the part that the user
   named. If the user named no part, list the items that "Left alone" counts as "more that
   need you" and as "skipped or failed".
