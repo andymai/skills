@@ -1,0 +1,25 @@
+.claude-plugin/plugin.json
+  s_5f3ce25e9e438b::t_b5540339abcadf 5
+README.md
+  s_5f3ce25e9e438b::t_b5540339abcadf 89
+skills/rounds/SKILL.md
+  s_5f3ce25e9e438b::t_b5540339abcadf 16-17,25-26,67-68,70-73,77-78,105,173,180,217-220,222-223,344,356-357,360,366,368-371,373-381,384,388,390-400,402-403,405-409,412-417,420-424,426,428-438,440,443,445-449,458-460,462,465-467
+  s_5f3ce25e9e438b::t_d989395643440c 32,133,147,149,215,364-365,401,410-411,418,439,450-451,457
+  s_5f3ce25e9e438b::t_05641a1bddc87f 382,385-386
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1ce1bfec8b5c7818e5033502198ac80766156ced",
+  "prompts": {},
+  "sessions": {
+    "s_5f3ce25e9e438b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4633b76b-8c37-4b9e-a0fa-b5997dc816e6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Andy Aragon <hi@andymai.com>"
+    }
+  }
+}
