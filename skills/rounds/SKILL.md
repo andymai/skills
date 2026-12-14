@@ -102,7 +102,7 @@ matches the script's count. Each line is one JSON record:
 |---|---|
 | `meta` | `login`, `orgs`, `self_in_orgs`, `config`, `config_found`, `generated_at` |
 | `pr` | `scope` (`own` or `upstream`), `repo`, `number`, `url`, `title`, `draft`, `cross_repo` (the head branch is in a fork), `head`, `head_sha`, `last_commit`, `mergeable`, `merge_state`, `review_decision`, `auto_merge`, `ci`, `failing`, `findings`, `open_threads.bot`, `open_threads.human` (a person other than the user wrote in the thread), `human_reviews` (review bodies from a person other than the user), `human_comments` (PR comments from a person other than the user), `truncated` (a list of threads, reviews, or comments was cut) |
-| `dependabot` | `repo`, `number`, `url`, `title`, `created`, `head_sha`, `base`, `mergeable`, `merge_state`, `auto_merge`, `ci`, `failing`, `update_types`, `major` (`null` when Dependabot's commit does not give a type for each dependency; a 0.x minor update counts as major), `behind_by`, `last_rebase_request`, `repo_automerge_workflow` |
+| `dependabot` | `repo`, `number`, `url`, `title`, `created`, `head_sha`, `last_commit` (the time of the head commit), `base`, `mergeable`, `merge_state`, `auto_merge`, `ci`, `failing`, `update_types`, `major` (`null` when Dependabot's commit does not give a type for each dependency; a 0.x minor update counts as major), `behind_by`, `last_rebase_request`, `repo_automerge_workflow` |
 | `issue` | `repo`, `number`, `title`, `author`, `bot`, `updated`, `repo_pushed`, `stale` (no update in 60 days), `labels`, `comments` |
 | `clone` | `repo`, `path`, `default_branch` |
 | `local_branch` | `repo`, `path`, `branch`, `sha`, `track`, `worktree`, `worktree_dirty`, `worktree_recent` (a file changed in the last hour), `checked_out_in_main`, `pr_state`, `pr_number`, `in_pr`, `in_default`, `safe_delete` |
@@ -138,24 +138,32 @@ changes in its worktree belongs to someone who is working on it now.
 
 ### `dependabot` records
 
-A rebase request is recent when `last_rebase_request` is less than 24 hours before
-`meta.generated_at`.
+A rebase request is open when `last_rebase_request` is not null and `last_commit` is
+before it: Dependabot pushed no commit after the request. An open request is stale when
+`last_rebase_request` is 60 or more minutes before `meta.generated_at`. Dependabot acts
+on a rebase request in minutes, so a stale request means that it did not act.
 
 | # | Condition | Bucket |
 |---|---|---|
-| 1 | (`behind_by` > 0 or `mergeable` is `CONFLICTING`) and no recent rebase request | Rebase |
-| 2 | `behind_by` > 0 or `mergeable` is `CONFLICTING` | Waiting: rebase requested |
-| 3 | `ci` is `FAILURE` or `ERROR` | Needs you: Dependabot red (the reason is the name of the failed check) |
-| 4 | `ci` is `PENDING` or `EXPECTED`, or `mergeable` is `UNKNOWN` | Waiting: CI |
-| 5 | `major` is true or null | Needs you: major bump |
-| 6 | `auto_merge` is true | Waiting: auto-merge |
-| 7 | `repo_automerge_workflow` is true | Repo merges it (count only) |
-| 8 | `ci` is `SUCCESS`, `behind_by` is 0, `mergeable` is `MERGEABLE`, and `merge_state` is `CLEAN` | Merge candidate |
-| 9 | Any other state | Needs you: other |
+| 1 | (`behind_by` > 0 or `mergeable` is `CONFLICTING`) and no open rebase request | Rebase |
+| 2 | (`behind_by` > 0 or `mergeable` is `CONFLICTING`) and the open rebase request is not stale | Waiting: rebase requested |
+| 3 | `behind_by` > 0 or `mergeable` is `CONFLICTING` | Needs you: Dependabot did not rebase (the reason says how long ago the request was) |
+| 4 | `ci` is `FAILURE` or `ERROR` | Needs you: Dependabot red (the reason is the name of the failed check) |
+| 5 | `ci` is `PENDING` or `EXPECTED`, or `mergeable` is `UNKNOWN` | Waiting: CI |
+| 6 | `major` is true or null | Needs you: major bump |
+| 7 | `auto_merge` is true | Waiting: auto-merge |
+| 8 | `repo_automerge_workflow` is true | Repo merges it (count only) |
+| 9 | `ci` is `SUCCESS`, `behind_by` is 0, `mergeable` is `MERGEABLE`, and `merge_state` is `CLEAN` | Merge candidate |
+| 10 | Any other state | Needs you: other |
 
-A PR whose `behind_by` is null goes to row 9, because the script could not compare it.
-Rows 3 and 5 come before rows 6 and 7: a repo that merges its own Dependabot PRs still
+A PR whose `behind_by` is null goes to row 10, because the script could not compare it.
+Rows 4 and 6 come before rows 7 and 8: a repo that merges its own Dependabot PRs still
 leaves red PRs and majors for the user.
+
+- Bad: Dependabot ignored a rebase request 5 hours ago, and the PR stays in "Waiting:
+  rebase requested" until the next day. (It never reaches Next.)
+- Good: the PR goes to row 3, and Next says "Fix, or decide on <link>: Dependabot did
+  not rebase it 5 hours after the request."
 
 ### `issue` records
 
@@ -231,7 +239,8 @@ For each PR in the Rebase list:
    `headRefOid` is not the record's `head_sha`, skip it: Dependabot already changed it.
 2. Run `gh pr view <url> --json comments --jq '[.comments[] | select(.body |
    startswith("@dependabot rebase")) | .createdAt] | max'`. This reads every comment.
-   If it prints a time less than 24 hours ago, skip the PR.
+   If it prints a time after the record's `last_commit`, skip the PR: a request is
+   still open.
 3. Run `gh pr comment <url> --body "@dependabot rebase"`.
 
 ### 4c: Merge Dependabot PRs
