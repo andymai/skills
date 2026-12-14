@@ -107,6 +107,8 @@ JQ_DEFS="def orgs: $ORGS_JSON; def members: $MEMBERS_JSON; def self_in: $SELF_IN
 # A rerun or a newer run of the same check leaves the older run in the rollup,
 # often as CANCELLED, and GitHub's rollup state still counts it. So only the
 # latest run of each check (by workflow and name) decides `ci` and `failing`.
+# When the commit has more checks than one page holds, an unseen check can be
+# red, so `ci` falls back to GitHub's rollup state, which counts every check.
 JQ_CI='
 def rollup: (.commits.nodes[0].commit.statusCheckRollup // {state: "NONE", contexts: {nodes: []}});
 def latest: [rollup.contexts.nodes[]?
@@ -118,7 +120,8 @@ def bad: (.__typename == "CheckRun" and ((.conclusion // "") | test("^(FAILURE|T
 def waiting: (.__typename == "CheckRun" and .status != "COMPLETED")
   or (.__typename == "StatusContext" and ((.state // "") | test("^(PENDING|EXPECTED)$")));
 def failing: [latest[] | select(bad) | (.name // .context)];
-def ci: if (latest | length) == 0 then rollup.state
+def ci: if (latest | length) == 0 or ((rollup.contexts.totalCount // 0) > (rollup.contexts.nodes | length))
+  then rollup.state
   elif any(latest[]; bad) then "FAILURE"
   elif any(latest[]; waiting) then "PENDING"
   else "SUCCESS" end;
@@ -133,7 +136,7 @@ PR_FIELDS='number title url isDraft isCrossRepository createdAt headRefName base
   autoMergeRequest { enabledAt }
   repository { nameWithOwner owner { login } }
   commits(last: 1) { nodes { commit { oid committedDate statusCheckRollup { state
-    contexts(first: 100) { nodes { __typename
+    contexts(first: 100) { totalCount nodes { __typename
       ... on CheckRun { name status conclusion title startedAt
         checkSuite { app { slug } workflowRun { workflow { name } } } }
       ... on StatusContext { context state createdAt } } } } } } }'

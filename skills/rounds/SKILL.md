@@ -239,8 +239,11 @@ For each PR in the Rebase list:
    `headRefOid` is not the record's `head_sha`, skip it: Dependabot already changed it.
 2. Run `gh pr view <url> --json comments --jq '[.comments[] | select(.body |
    startswith("@dependabot rebase")) | .createdAt] | max'`. This reads every comment.
-   If it prints a time after the record's `last_commit`, skip the PR: a request is
-   still open.
+   If it prints a time after the record's `last_commit`, a request is still open, so
+   post no comment. If that time is 60 or more minutes before `meta.generated_at`, move
+   the PR to "Needs you: Dependabot did not rebase". Else count it as "Waiting: rebase
+   requested". (The gather reads only the last 10 comments, so it can miss an old
+   request that this command finds.)
 3. Run `gh pr comment <url> --body "@dependabot rebase"`.
 
 ### 4c: Merge Dependabot PRs
@@ -248,21 +251,30 @@ For each PR in the Rebase list:
 For each PR in the Merge list, check the gate again just before you merge. The state
 can change between Step 1 and now.
 
-1. Run `gh pr view <url> --json state,mergeable,mergeStateStatus,headRefOid,statusCheckRollup`.
+1. Run `gh pr view <url> --json state,mergeable,mergeStateStatus,headRefOid`.
    Continue only if `state` is `OPEN`, `mergeable` is `MERGEABLE`, `mergeStateStatus`
-   is `CLEAN`, `headRefOid` is the record's `head_sha`, and each entry in
-   `statusCheckRollup` passes. A check run passes when its `conclusion` is `SUCCESS`,
-   `NEUTRAL`, or `SKIPPED`. A commit status passes when its `state` is `SUCCESS`.
-2. Run `gh api repos/<repo>/compare/<base>...<head_sha> --jq .behind_by`. Continue only
+   is `CLEAN`, and `headRefOid` is the record's `head_sha`.
+2. Run this command. It keeps the latest run of each check, because a rerun leaves the
+   older run in the list as CANCELLED. Then it counts the latest runs that do not pass.
+   Continue only if the output is `0`.
+
+   ```bash
+   gh pr view <url> --json statusCheckRollup --jq '[.statusCheckRollup[]
+     | {k: ((.workflowName // "") + "/" + (.name // .context)), t: (.startedAt // ""), c: .}]
+     | group_by(.k) | map(max_by(.t).c)
+     | map(select((.conclusion // .state) | IN("SUCCESS", "NEUTRAL", "SKIPPED") | not))
+     | length'
+   ```
+3. Run `gh api repos/<repo>/compare/<base>...<head_sha> --jq .behind_by`. Continue only
    if the output is `0`.
-3. Run `gh repo view <repo> --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed`.
+4. Run `gh repo view <repo> --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed`.
    Use `--squash` if it is allowed, else `--merge`, else `--rebase`.
-4. Run `gh pr merge <url> <flag> --match-head-commit <head_sha>`, with the flag from
-   item 3.
-5. Run `gh pr view <url> --json mergeCommit --jq .mergeCommit.oid` and keep the SHA for
+5. Run `gh pr merge <url> <flag> --match-head-commit <head_sha>`, with the flag from
+   item 4.
+6. Run `gh pr view <url> --json mergeCommit --jq .mergeCommit.oid` and keep the SHA for
    4e.
 
-If a check in items 1 or 2 fails, do not merge. Move the PR to "Next run" with the
+If a check in items 1, 2, or 3 fails, do not merge. Move the PR to "Next run" with the
 reason.
 
 ### 4d: Shepherd PRs
@@ -457,7 +469,7 @@ Say "go" for 1, name the numbers, or ask for details.
   ban in the rule "Act only through the actions in Step 4". You can then merge the user's
   own PR, request a reviewer, or close an issue. Do nothing that the line does not name.
   The other ground rules still apply:
-  - Before a merge, do items 1, 3, and 4 of 4c.
+  - Before a merge, do items 1, 2, 4, and 5 of 4c.
   - Before you post a comment or a reply, show the draft and wait for a yes.
   - In **report** mode, do not act.
 - **The user asks for details**: answer from the gather file, for the part that the user
@@ -475,7 +487,7 @@ Run this list against the report before you print it.
 - [ ] In **ask** or **report** mode, you ran no command from Step 4.
 - [ ] Each "Did" line has command output from this run behind it.
 - [ ] No more than 6 shepherd subagents ran, and no more than 2 at the same time.
-- [ ] Each merge passed the gate in 4c, items 1 and 2, just before it ran.
+- [ ] Each merge passed the gate in 4c, items 1, 2, and 3, just before it ran.
 - [ ] Before each delete, `rev-parse` printed the record's `sha`, and the restore log
       holds the restore command of each deleted branch.
 - [ ] Each PR and issue that the report names has a link.
