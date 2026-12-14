@@ -104,15 +104,31 @@ emit "{\"kind\":\"meta\",\"login\":$(json_str "$LOGIN"),\"config\":$(json_str "$
 
 JQ_DEFS="def orgs: $ORGS_JSON; def members: $MEMBERS_JSON; def self_in: $SELF_IN; def me: $(json_str "$LOGIN");"
 # shellcheck disable=SC2016
+# A rerun or a newer run of the same check leaves the older run in the rollup,
+# often as CANCELLED, and GitHub's rollup state still counts it. So only the
+# latest run of each check (by workflow and name) decides `ci` and `failing`.
+# When the commit has more checks than one page holds, an unseen check can be
+# red, so `ci` falls back to GitHub's rollup state, which counts every check.
 JQ_CI='
 def rollup: (.commits.nodes[0].commit.statusCheckRollup // {state: "NONE", contexts: {nodes: []}});
-def failing: [rollup.contexts.nodes[]? | select(
-  (.__typename == "CheckRun" and ((.conclusion // "") | test("^(FAILURE|TIMED_OUT|STARTUP_FAILURE|ACTION_REQUIRED|CANCELLED)$")))
-  or (.__typename == "StatusContext" and ((.state // "") | test("^(FAILURE|ERROR)$")))) | (.name // .context)];
+def latest: [rollup.contexts.nodes[]?
+  | {k: ((.checkSuite.workflowRun.workflow.name // .checkSuite.app.slug // "") + "/" + (.name // .context)),
+     t: (.startedAt // .createdAt // ""), c: .}]
+  | group_by(.k) | map(max_by(.t) | .c);
+def bad: (.__typename == "CheckRun" and ((.conclusion // "") | test("^(FAILURE|TIMED_OUT|STARTUP_FAILURE|ACTION_REQUIRED|CANCELLED)$")))
+  or (.__typename == "StatusContext" and ((.state // "") | test("^(FAILURE|ERROR)$")));
+def waiting: (.__typename == "CheckRun" and .status != "COMPLETED")
+  or (.__typename == "StatusContext" and ((.state // "") | test("^(PENDING|EXPECTED)$")));
+def failing: [latest[] | select(bad) | (.name // .context)];
+def ci: if (latest | length) == 0 or ((rollup.contexts.totalCount // 0) > (rollup.contexts.nodes | length))
+  then rollup.state
+  elif any(latest[]; bad) then "FAILURE"
+  elif any(latest[]; waiting) then "PENDING"
+  else "SUCCESS" end;
 def person: (.__typename == "User") and (.login != me);
 def human_thread: (.comments.totalCount > (.comments.nodes | length))
   or any(.comments.nodes[]; .author != null and (.author | person));
-def findings: [rollup.contexts.nodes[]? | select(.__typename == "CheckRun" and .conclusion == "NEUTRAL"
+def findings: [latest[] | select(.__typename == "CheckRun" and .conclusion == "NEUTRAL"
   and ((.title // "") | test("(^|[^0-9])[1-9][0-9]*([^0-9]|$)"))) | {name, title}];
 '
 
@@ -120,9 +136,10 @@ PR_FIELDS='number title url isDraft isCrossRepository createdAt headRefName base
   autoMergeRequest { enabledAt }
   repository { nameWithOwner owner { login } }
   commits(last: 1) { nodes { commit { oid committedDate statusCheckRollup { state
-    contexts(first: 100) { nodes { __typename
-      ... on CheckRun { name conclusion title }
-      ... on StatusContext { context state } } } } } } }'
+    contexts(first: 100) { totalCount nodes { __typename
+      ... on CheckRun { name status conclusion title startedAt
+        checkSuite { app { slug } workflowRun { workflow { name } } } }
+      ... on StatusContext { context state createdAt } } } } } } }'
 
 # Runs a search query page by page, and prints the records that the jq program
 # makes. Each page gets one retry, because GitHub search can return a 5xx.
@@ -172,7 +189,7 @@ JQ_OWN='.data.search.nodes[] | select(.number) | .repository.owner.login as $o
    draft: .isDraft, created: .createdAt, head: .headRefName, base: .baseRefName,
    head_sha: .commits.nodes[0].commit.oid, last_commit: .commits.nodes[0].commit.committedDate,
    mergeable, merge_state: .mergeStateStatus, review_decision: .reviewDecision,
-   auto_merge: (.autoMergeRequest != null), ci: rollup.state, failing: failing, findings: findings,
+   auto_merge: (.autoMergeRequest != null), ci: ci, failing: failing, findings: findings,
    cross_repo: .isCrossRepository,
    open_threads: {bot: ($open | map(select(human_thread | not)) | length),
                   human: ($open | map(select(human_thread)) | length)},
@@ -200,8 +217,9 @@ if [ "$SELF_IN" = true ]; then
 | [$m | scan("update-type: ([a-z:-]+)") | .[0]] as $types
 | ([$m | scan("dependency-version: 0\\.[^\\n]*\\n[^\\n]*\\n *update-type: version-update:semver-minor")] | length > 0) as $zero_minor
 | {kind: "dependabot", repo: .repository.nameWithOwner, number, url, title, created: .createdAt,
-   head_sha: .commits.nodes[0].commit.oid, base: .baseRefName, mergeable, merge_state: .mergeStateStatus,
-   auto_merge: (.autoMergeRequest != null), ci: rollup.state, failing: failing,
+   head_sha: .commits.nodes[0].commit.oid, last_commit: .commits.nodes[0].commit.committedDate,
+   base: .baseRefName, mergeable, merge_state: .mergeStateStatus,
+   auto_merge: (.autoMergeRequest != null), ci: ci, failing: failing,
    update_types: ($types | unique),
    major: (if ($types | length) == 0 or ($types | length) < $names then null
            elif any($types[]; . == "version-update:semver-major") or $zero_minor then true
