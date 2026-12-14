@@ -1,0 +1,22 @@
+skills/rounds/SKILL.md
+  s_0a66cc79bb2a32::t_2a95a88b777ad4 242-246,254,256-268,270,272-274,277
+  s_0a66cc79bb2a32::t_003ba627578596 472,490
+skills/rounds/scripts/gather.sh
+  s_0a66cc79bb2a32::t_2a95a88b777ad4 110-111,123-124,139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7b07a5a3d32051762e59fbf51c22a8dc8de8d12c",
+  "prompts": {},
+  "sessions": {
+    "s_0a66cc79bb2a32": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e55f244f-e962-4c68-a3ef-4d4d143eefbc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Andy Aragon <hi@andymai.com>"
+    }
+  }
+}
