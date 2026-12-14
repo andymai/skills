@@ -1,0 +1,23 @@
+skills/rounds/scripts/gather.sh
+  s_0a66cc79bb2a32::t_c95e78072fde3b 107-109,112-124,128,137-139,189,217-219
+.claude-plugin/plugin.json
+  s_0a66cc79bb2a32::t_7c65dcde897ac2 5
+skills/rounds/SKILL.md
+  s_0a66cc79bb2a32::t_4a790d64d57d0a 105,141-144,148-160,163-167,242-243
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f3c76b51ec5dcb6d8e0df190ab7df3e842d6a48d",
+  "prompts": {},
+  "sessions": {
+    "s_0a66cc79bb2a32": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e55f244f-e962-4c68-a3ef-4d4d143eefbc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Andy Aragon <hi@andymai.com>"
+    }
+  }
+}
