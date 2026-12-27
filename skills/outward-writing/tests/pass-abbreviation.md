@@ -10,3 +10,5 @@ Visit St. Louis in May. The bus stops at St.
 Louis and at St. Paul. The team closed ticket No.
 5 this week. The plan is in Fig.
 3 of the report. The bus leaves at ten. Bring the report.
+
+The new shop on the edge of town is on Maple Dr. We open at nine each morning and close at five each day except on Sunday.

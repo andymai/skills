@@ -12,14 +12,17 @@ SETEXT_UNDERLINE = re.compile(r"^\s*(=+|-{2,})\s*$")
 SKIP_LINE = re.compile(r"^\s*(#{1,6}\s|\||>|(-{3,}|\*{3,}|_{3,})\s*$|<[^>]+>\s*$)")
 LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?")
 ABBREVIATION = re.compile(r"\b(e\.g|i\.e|vs|etc|cf|approx|incl|a\.m|p\.m)\.", re.I)
-# These short words can also end a sentence ("Main St.", "5 ms.", "The answer is no."), so each one
-# needs the text around it that shows a title, a saint, or a number. A capital before "St." is the
-# name of a street, but not where that word starts the sentence ("Visit St. Louis").
+CAPITAL = "[" + "".join(c for c in map(chr, range(0x250)) if c.isupper()) + "]"
+SENTENCE_START = r"(?:The|An?|It|We|You|He|She|They|This|That|These|Those|There|If|When|Then)\b"
+# These short words can also end a sentence ("Main St.", "Maple Dr.", "5 ms.", "The answer is no."),
+# so each one needs the text around it that shows a title, a saint, or a number. A capital before
+# "St." is the name of a street, but not where that word starts the sentence ("Visit St. Louis").
 SHORT_FORM = re.compile(
-    r"\b(?:Dr|Mrs?|Ms)\.(?=\s+[A-Z])"
-    r"|(?:(?:^|(?<=[.!?]\s))(?:[A-Z]\S*\s+)?|(?<!\S)[a-z]\S*\s+)St\.(?=\s+[A-Z])"
-    r"|(?:(?<=[\w,] )|(?<=\())No\.(?=\s?\d)"
-    r"|\b[Ff]igs?\.(?=\s?\d)"
+    rf"\b(?:Mrs?|Ms)\.(?=\s+{CAPITAL})"
+    rf"|\bDr\.(?=\s+(?!{SENTENCE_START}){CAPITAL})"
+    rf"|(?:(?:^|(?<=[.!?]\s))(?:{CAPITAL}\S*\s+)?|(?<!\S)(?!{CAPITAL})[^\W\d_]\S*\s+)St\.(?=\s+{CAPITAL})"
+    r"|(?:[\w,]\s+|\()No\.(?=\s*\d)"
+    r"|\b[Ff]igs?\.(?=\s*\d)"
 )
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])[\"')\]”’]*\s+")
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
