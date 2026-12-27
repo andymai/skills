@@ -12,6 +12,14 @@ SETEXT_UNDERLINE = re.compile(r"^\s*(=+|-{2,})\s*$")
 SKIP_LINE = re.compile(r"^\s*(#{1,6}\s|\||>|(-{3,}|\*{3,}|_{3,})\s*$|<[^>]+>\s*$)")
 LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?")
 ABBREVIATION = re.compile(r"\b(e\.g|i\.e|vs|etc|cf|approx|incl|a\.m|p\.m)\.", re.I)
+# These short words can also end a sentence ("Main St.", "5 ms.", "The answer is no."), so each one
+# needs the text around it that shows a title, a saint, or a number.
+SHORT_FORM = re.compile(
+    r"\b(?:Dr|Mrs?|Ms)\.(?=\s+[A-Z]|\s*$)"
+    r"|(?:^|(?<!\S)[a-z]\S*\s+)St\.(?=\s+[A-Z])"
+    r"|(?:(?<=[\w,] )|(?<=\())No\.(?=\s?\d)"
+    r"|\b[Ff]igs?\.(?=\s?\d)"
+)
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])[\"')\]”’]*\s+")
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 QUOTE_LINE = re.compile(r"^\s*>")
@@ -138,6 +146,7 @@ def prose_blocks(text):
         line = URL.sub("URL", line)
         line = QUOTED.sub(quote_token, line)
         line = ABBREVIATION.sub(lambda m: m.group(1).replace(".", ""), line)
+        line = SHORT_FORM.sub(lambda m: m.group(0)[:-1], line)
         block.append((number, line.strip()))
     flush()
     return blocks
