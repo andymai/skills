@@ -1,0 +1,14 @@
+agents/engineer.md
+  h_b755e1950659f4 38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ce1740728c86bbc3060a5f9022f1f826b5a2c3a0",
+  "prompts": {},
+  "humans": {
+    "h_b755e1950659f4": {
+      "author": "Andy Aragon <hi@andymai.com>"
+    }
+  }
+}
