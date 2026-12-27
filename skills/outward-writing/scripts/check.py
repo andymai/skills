@@ -13,10 +13,11 @@ SKIP_LINE = re.compile(r"^\s*(#{1,6}\s|\||>|(-{3,}|\*{3,}|_{3,})\s*$|<[^>]+>\s*$
 LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?")
 ABBREVIATION = re.compile(r"\b(e\.g|i\.e|vs|etc|cf|approx|incl|a\.m|p\.m)\.", re.I)
 # These short words can also end a sentence ("Main St.", "5 ms.", "The answer is no."), so each one
-# needs the text around it that shows a title, a saint, or a number.
+# needs the text around it that shows a title, a saint, or a number. A capital before "St." is the
+# name of a street, but not where that word starts the sentence ("Visit St. Louis").
 SHORT_FORM = re.compile(
-    r"\b(?:Dr|Mrs?|Ms)\.(?=\s+[A-Z]|\s*$)"
-    r"|(?:^|(?<!\S)[a-z]\S*\s+)St\.(?=\s+[A-Z])"
+    r"\b(?:Dr|Mrs?|Ms)\.(?=\s+[A-Z])"
+    r"|(?:(?:^|(?<=[.!?]\s))(?:[A-Z]\S*\s+)?|(?<!\S)[a-z]\S*\s+)St\.(?=\s+[A-Z])"
     r"|(?:(?<=[\w,] )|(?<=\())No\.(?=\s?\d)"
     r"|\b[Ff]igs?\.(?=\s?\d)"
 )
@@ -146,7 +147,6 @@ def prose_blocks(text):
         line = URL.sub("URL", line)
         line = QUOTED.sub(quote_token, line)
         line = ABBREVIATION.sub(lambda m: m.group(1).replace(".", ""), line)
-        line = SHORT_FORM.sub(lambda m: m.group(0)[:-1], line)
         block.append((number, line.strip()))
     flush()
     return blocks
@@ -160,7 +160,9 @@ def sentences(block):
         starts.append((len(joined), number))
         joined += line
     found, position = [], 0
-    for match in list(SENTENCE_BREAK.finditer(joined)) + [None]:
+    short_forms = {match.end() for match in SHORT_FORM.finditer(joined)}
+    breaks = [match for match in SENTENCE_BREAK.finditer(joined) if match.start() not in short_forms]
+    for match in breaks + [None]:
         end = match.start() if match else len(joined)
         piece = joined[position:end].strip()
         if WORD.search(piece):

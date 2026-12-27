@@ -5,3 +5,8 @@ Dr. Smith reads the report. Mr. Jones and Mrs. Lee sign it. Ms. Park sends it to
 
 St. Mary's hospital gets the first copy. The report names Dr.
 Smith on each page. See figs. 2 and 3 for the plan. The owner is Mr. Jones. The ticket (No. 12) has the dates. We close it on Friday.
+
+Visit St. Louis in May. The bus stops at St.
+Louis and at St. Paul. The team closed ticket No.
+5 this week. The plan is in Fig.
+3 of the report. The bus leaves at ten. Bring the report.
