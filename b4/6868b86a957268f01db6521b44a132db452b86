@@ -1,0 +1,25 @@
+.claude-plugin/plugin.json
+  s_16e4c3aefa66e5::t_1da54cc9bb3dda 5
+skills/outward-writing/scripts/check.py
+  s_16e4c3aefa66e5::t_2fe47461ea189f 15-22,149
+skills/outward-writing/tests/fail-abbreviation-at-end.md
+  s_16e4c3aefa66e5::t_2800d3e90e49e3 1-4
+skills/outward-writing/tests/pass-abbreviation.md
+  s_16e4c3aefa66e5::t_a56d8716f3f002 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b46868b86a957268f01db6521b44a132db452b86",
+  "prompts": {},
+  "sessions": {
+    "s_16e4c3aefa66e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d1e0bb5d-a6d5-415e-99cf-262d4d8a7573",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Andy Aragon <hi@andymai.com>"
+    }
+  }
+}
