@@ -19,10 +19,11 @@ SENTENCE_EDGE = r"(?:^|(?<=[.!?]\s)|(?<=[.!?][)\]]\s))"
 # so each one needs the text around it that shows a title, a saint, or a number. A capital before
 # "St." is the name of a street, but not where that word starts the sentence ("Visit St. Louis").
 # A "(" directly before "St." is always a saint, because the name of a street comes before its "St.".
+# An article or a pronoun after "St." or "Dr." starts a new sentence ("Oak St. The shop is open.").
 SHORT_FORM = re.compile(
     rf"\b(?:Mrs?|Ms)\.(?=\s+{CAPITAL})"
     rf"|\bDr\.(?=\s+(?!{SENTENCE_START}){CAPITAL})"
-    rf"|(?:{SENTENCE_EDGE}\(?(?:{CAPITAL}\S*\s+)?|\(|(?<![^\s(])(?!{CAPITAL})[^\W\d_]\S*\s+)St\.(?=\s+{CAPITAL})"
+    rf"|(?:{SENTENCE_EDGE}\(?(?:{CAPITAL}\S*\s+)?|\(|(?<![^\s(])(?!{CAPITAL})[^\W\d_]\S*\s+)St\.(?=\s+(?!{SENTENCE_START}){CAPITAL})"
     r"|(?:[\w,]\s+|\()No\.(?=\s*\d)"
     r"|\b[Ff]igs?\.(?=\s*\d)"
 )
