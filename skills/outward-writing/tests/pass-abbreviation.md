@@ -12,3 +12,7 @@ Louis and at St. Paul. The team closed ticket No.
 3 of the report. The bus leaves at ten. Bring the report.
 
 The new shop on the edge of town is on Maple Dr. We open at nine each morning and close at five each day except on Sunday.
+
+The church of St. A. Smith is old. We buy bread. We buy milk. We buy tea. We go home.
+
+The report of Dr. A. Smith is long. We buy bread. We buy milk. We buy tea. We go home.
