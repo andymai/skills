@@ -1,0 +1,23 @@
+skills/outward-writing/scripts/check.py
+  s_e3ed83f0122734::t_95a735306da2e2 16-19,25-26
+skills/outward-writing/tests/fail-abbreviation-at-end.md
+  s_e3ed83f0122734::t_95a735306da2e2 1-4,11-14
+skills/outward-writing/tests/pass-abbreviation.md
+  s_e3ed83f0122734::t_95a735306da2e2 19-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ae5962d66093a3bc1f9d399eea7bdbbc89fa1ab0",
+  "prompts": {},
+  "sessions": {
+    "s_e3ed83f0122734": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8199e283-275e-4f00-bcb8-7b60bc13f102",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Andy Aragon <hi@andymai.com>"
+    }
+  }
+}
