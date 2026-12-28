@@ -1,0 +1,21 @@
+skills/outward-writing/scripts/check.py
+  s_a78036619cd371::t_5f346f5f2a451b 22,26
+skills/outward-writing/tests/fail-marked-address-at-end.md
+  s_a78036619cd371::t_6f4ee7f5520a66 1-5,14-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "82f8bb2d79e66c4b960191b924ef235a94cb447c",
+  "prompts": {},
+  "sessions": {
+    "s_a78036619cd371": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "267dff46-c91d-4336-a14f-354dcc76d694",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Andy Aragon <hi@andymai.com>"
+    }
+  }
+}
