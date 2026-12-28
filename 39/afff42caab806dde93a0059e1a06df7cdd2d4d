@@ -1,0 +1,21 @@
+skills/outward-writing/scripts/check.py
+  s_ecda02a1067198::t_265af2bc37221a 16,22-23
+skills/outward-writing/tests/pass-abbreviation.md
+  s_ecda02a1067198::t_45c3f745f8fbdb 15-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "39afff42caab806dde93a0059e1a06df7cdd2d4d",
+  "prompts": {},
+  "sessions": {
+    "s_ecda02a1067198": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "30075818-4e95-4d45-8590-5e86d0ff69c6",
+        "model": "unknown"
+      },
+      "human_author": "Andy Aragon <hi@andymai.com>"
+    }
+  }
+}
