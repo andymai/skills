@@ -12,10 +12,30 @@ SETEXT_UNDERLINE = re.compile(r"^\s*(=+|-{2,})\s*$")
 SKIP_LINE = re.compile(r"^\s*(#{1,6}\s|\||>|(-{3,}|\*{3,}|_{3,})\s*$|<[^>]+>\s*$)")
 LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?")
 ABBREVIATION = re.compile(r"\b(e\.g|i\.e|vs|etc|cf|approx|incl|a\.m|p\.m)\.", re.I)
+CAPITAL = "[" + "".join(c for c in map(chr, range(0x250)) if c.isupper()) + "]"
+SENTENCE_START = (
+    r"(?:The|An?|I|It|We|You|He|She|They|My|Our|Your|His|Her|Its|Their"
+    r"|This|That|These|Those|There|If|When|Then)\b(?!\.)"
+)
+SENTENCE_EDGE = r"(?:^|(?<=[.!?]\s)|(?<=[.!?][)\]]\s))"
+# These short words can also end a sentence ("Main St.", "Maple Dr.", "5 ms.", "The answer is no."),
+# so each one needs the text around it that shows a title, a saint, or a number. A capital before
+# "St." is the name of a street, but not where that word starts the sentence ("Visit St. Louis").
+# A "(" directly before "St." is always a saint, because the name of a street comes before its "St.".
+# An article, a pronoun, or a possessive after "St." or "Dr." starts a new sentence
+# ("Oak St. The shop is open."), but an initial does not ("Dr. A. Smith").
+SHORT_FORM = re.compile(
+    rf"\b(?:Mrs?|Ms)\.(?=\s+{CAPITAL})"
+    rf"|\bDr\.(?=\s+(?!{SENTENCE_START}){CAPITAL})"
+    rf"|(?:{SENTENCE_EDGE}\(?(?:{CAPITAL}\S*\s+)?|\(|(?<![^\s(])(?!{CAPITAL})[^\W\d_]\S*\s+)St\.(?=\s+(?!{SENTENCE_START}){CAPITAL})"
+    r"|(?:[\w,]\s+|\()No\.(?=\s*\d)"
+    r"|\b[Ff]igs?\.(?=\s*\d)"
+)
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])[\"')\]”’]*\s+")
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 QUOTE_LINE = re.compile(r"^\s*>")
 INLINE_CODE = re.compile(r"(`+).+?\1")
+EMPHASIS = re.compile(r"\*+|(?<!\w)_+|_+(?!\w)")
 QUOTED = re.compile(r'"[^"\n]*"|“[^”\n]*”')
 URL = re.compile(r"https?://\S*[^\s.,;:!?)\]'\"”’]")
 WORD = re.compile(r"[A-Za-z0-9]")
@@ -138,9 +158,16 @@ def prose_blocks(text):
         line = URL.sub("URL", line)
         line = QUOTED.sub(quote_token, line)
         line = ABBREVIATION.sub(lambda m: m.group(1).replace(".", ""), line)
-        block.append((number, line.strip()))
+        block.append((number, " ".join(line.split())))
     flush()
     return blocks
+
+
+def short_form_ends(text):
+    markers = {i for match in EMPHASIS.finditer(text) for i in range(*match.span())}
+    kept = [i for i in range(len(text)) if i not in markers]
+    plain = "".join(text[i] for i in kept)
+    return {kept[match.end() - 1] + 1 for match in SHORT_FORM.finditer(plain)}
 
 
 def sentences(block):
@@ -151,7 +178,9 @@ def sentences(block):
         starts.append((len(joined), number))
         joined += line
     found, position = [], 0
-    for match in list(SENTENCE_BREAK.finditer(joined)) + [None]:
+    short_forms = short_form_ends(joined)
+    breaks = [match for match in SENTENCE_BREAK.finditer(joined) if match.start() not in short_forms]
+    for match in breaks + [None]:
         end = match.start() if match else len(joined)
         piece = joined[position:end].strip()
         if WORD.search(piece):
