@@ -13,14 +13,17 @@ SKIP_LINE = re.compile(r"^\s*(#{1,6}\s|\||>|(-{3,}|\*{3,}|_{3,})\s*$|<[^>]+>\s*$
 LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?")
 ABBREVIATION = re.compile(r"\b(e\.g|i\.e|vs|etc|cf|approx|incl|a\.m|p\.m)\.", re.I)
 CAPITAL = "[" + "".join(c for c in map(chr, range(0x250)) if c.isupper()) + "]"
-SENTENCE_START = r"(?:The|An?|It|We|You|He|She|They|This|That|These|Those|There|If|When|Then)\b(?!\.)"
+SENTENCE_START = (
+    r"(?:The|An?|I|It|We|You|He|She|They|My|Our|Your|His|Her|Its|Their"
+    r"|This|That|These|Those|There|If|When|Then)\b(?!\.)"
+)
 SENTENCE_EDGE = r"(?:^|(?<=[.!?]\s)|(?<=[.!?][)\]]\s))"
 # These short words can also end a sentence ("Main St.", "Maple Dr.", "5 ms.", "The answer is no."),
 # so each one needs the text around it that shows a title, a saint, or a number. A capital before
 # "St." is the name of a street, but not where that word starts the sentence ("Visit St. Louis").
 # A "(" directly before "St." is always a saint, because the name of a street comes before its "St.".
-# An article or a pronoun after "St." or "Dr." starts a new sentence ("Oak St. The shop is open."),
-# but an initial does not ("Dr. A. Smith").
+# An article, a pronoun, or a possessive after "St." or "Dr." starts a new sentence
+# ("Oak St. The shop is open."), but an initial does not ("Dr. A. Smith").
 SHORT_FORM = re.compile(
     rf"\b(?:Mrs?|Ms)\.(?=\s+{CAPITAL})"
     rf"|\bDr\.(?=\s+(?!{SENTENCE_START}){CAPITAL})"
