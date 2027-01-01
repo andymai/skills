@@ -82,19 +82,18 @@ and end your turn.
 When the user selects changes, apply only those changes. Follow the `team:agent-docs`
 rules for each rules file, skill, or agent that you change.
 
-For each new automated check, prove that it works before you report it. Run it on the
-current tree, and read that it passes. Then read that it fails because of the original
-mistake, with a message that names it. A failure for a different reason, such as a missing
-file, proves nothing.
+For each new automated check, prove that it works before you report it:
 
-- **The check is a test of the project's code**: follow step 4 of the Execution Sequence in
-  `${CLAUDE_PLUGIN_ROOT}/agents/engineer.md`. It says how to undo a fix and put it back.
-- **The check is a lint rule or a CI job**: write the mistake in one new temporary file that
-  the check reads, run the check again, and read the message. Then delete the file in a
-  separate command, which runs also when the check fails, and make sure that it is gone.
-- **The check is a hook**: give the hook script the input that it gets from the tool, with
-  the original command or path in it. Do not run that command.
-- **You cannot give the check that mistake**: say in the report that it is not proven.
+1. Run it on the current tree, and read that it passes.
+2. Give it the original mistake in the form that it reads: a temporary file, a staged
+   change, or the input that a hook gets from a tool. For a test of the project's code,
+   follow step 4 of the Execution Sequence in `${CLAUDE_PLUGIN_ROOT}/agents/engineer.md`.
+3. Run it again, and read that its message names the mistake. A failure for a different
+   reason, such as a missing file, proves nothing.
+4. Remove the mistake, also when a step fails, and make sure that the files and the staged
+   changes are the same as before.
+
+If you cannot do this, say in the report that the check is not proven.
 
 Run the project's checks after the last change. Then report each file that you changed
 and the result of the checks. If the user selects nothing, change nothing.
