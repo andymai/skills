@@ -82,22 +82,15 @@ and end your turn.
 When the user selects changes, apply only those changes. Follow the `team:agent-docs`
 rules for each rules file, skill, or agent that you change.
 
-For each new automated check, prove that it works before you report it. For a test of the
-project's code, follow step 4 of the Execution Sequence in
-`${CLAUDE_PLUGIN_ROOT}/agents/engineer.md`. For a lint rule, a hook, or a CI job, do this:
+For each new automated check, show two runs in the report, and quote the output of each:
 
-1. Run the check on the current tree, and read that it passes.
-2. Make a small sample in a new private directory outside the repo (`mktemp -d`): the
-   files that the check needs, and no secrets. If the check reads git data, run `git init`
-   and stage the files there. Run the check on the sample, and read that it passes.
-3. Put the original mistake in the sample, run the check again, and read that its message
-   names the mistake. A failure for a different reason, such as a missing file, proves
-   nothing.
-4. Delete the sample, also when a step fails.
+- A run on the current tree, which passes.
+- A run on a temporary sample with the original mistake, which fails with a message that
+  names the mistake. A failure for a different reason, such as a missing file, proves
+  nothing. Keep the sample away from the user's files, staged changes, and commits, and
+  delete it at the end.
 
-Start the script of the check directly. For a hook that reads a tool call, give the script
-that input as text. Do not run the tool call, and do not use `git commit` to start a hook.
-If you cannot do these steps, say in the report that the check is not proven.
+If you cannot show one of them, say which one, and call the check **not proven**.
 
 Run the project's checks after the last change. Then report each file that you changed
 and the result of the checks. If the user selects nothing, change nothing.
@@ -108,7 +101,6 @@ and the result of the checks. If the user selects nothing, change nothing.
 - [ ] Each mechanical rule goes to an automated check, not to prose.
 - [ ] No candidate adds a line to an always-loaded file when a lower-cost layer can hold it.
 - [ ] Each proposed change names an exact file and exact text.
-- [ ] Each new check passed on the current tree and failed because of the original mistake, or the
-  report says that it is not proven.
+- [ ] The report quotes a pass and a failure for each new check, or calls it not proven.
 - [ ] You changed no file before the user selected a change, and you changed only what
   the user selected.
