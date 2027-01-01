@@ -32,6 +32,21 @@ The plugin name is the namespace of each component. Commands and skills are `/te
 
 To work on the plugin itself, load a clone for one session with `claude --plugin-dir /path/to/skills`. An install copies the repo into the plugin cache, so edits to a clone do not reach the installed copy.
 
+### Set up another computer
+
+Install Claude Code, sign in, and run:
+
+```
+git clone https://github.com/andymai/skills
+skills/scripts/setup.sh
+```
+
+The script adds the `andymai` marketplace and installs each plugin in `scripts/plugins.txt`. To get the latest versions, run `git -C skills pull` and then the script again. It changes only the Claude Code plugin settings of your user. It installs no other program. At the end, it lists the programs that some skills use and that it did not find.
+
+With `--dry-run`, it prints the commands and runs none of them.
+
+If you have `brepjs` or `gridfinity-layout-tool` from another marketplace, uninstall that copy first. Otherwise, Claude Code has two copies of the plugin.
+
 ## Agents
 
 | Agent              | Purpose                                                       | Model  | Features        |
@@ -111,6 +126,8 @@ These [Agent Skills](https://code.claude.com/docs/en/skills) are not specific to
 Claude can also start a command on its own when your request matches the command's description. The exception is `/team:contribution-report`, which runs only when you type it, because it creates a GitHub repo and uploads to it.
 
 ## Scripts
+
+`scripts/setup.sh` sets up a computer (see [Set up another computer](#set-up-another-computer)). To add a plugin to each of your computers, add its line to `scripts/plugins.txt`.
 
 `skills/outward-writing/scripts/check.py` ships with the **outward-writing** skill, which reaches it through `${CLAUDE_PLUGIN_ROOT}`. It fails a draft on em or en dashes outside code and quotes. It also fails a sentence over 25 words and a paragraph over 6 sentences. It warns on the present perfect, "-ing" verbs, possible passives, and two verbs for one action, and it reports the word count.
 

@@ -1,6 +1,6 @@
 {
   "name": "andymai",
-  "description": "Claude Code skills, subagents, slash commands, scripts, and templates, shipped as one plugin named team.",
+  "description": "Claude Code plugins by Andy Aragon: the team plugin in this repo, and the plugins of other projects.",
   "owner": {
     "name": "Andy Aragon"
   },
@@ -11,6 +11,27 @@
       "description": "Subagents, slash commands, and workflow skills for Claude Code: an engineer/reviewer/debugger team plus commands for commits, branches, worktrees, and PR shepherding.",
       "category": "workflow",
       "tags": ["agents", "code-review", "git", "workflow"]
+    },
+    {
+      "name": "brepjs",
+      "source": {
+        "source": "git-subdir",
+        "url": "andymai/brepjs",
+        "path": "packages/brepjs-cad"
+      },
+      "description": "Brainstorm, design, author, verify, and polish parametric brepjs CAD models.",
+      "category": "development",
+      "tags": ["cad", "3d-printing"]
+    },
+    {
+      "name": "gridfinity-layout-tool",
+      "source": {
+        "source": "github",
+        "repo": "andymai/gridfinity-layout-tool-plugin"
+      },
+      "description": "Plan Gridfinity drawer organizers from Claude.",
+      "category": "productivity",
+      "tags": ["gridfinity", "3d-printing"]
     }
   ]
 }
