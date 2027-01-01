@@ -90,8 +90,9 @@ For each new automated check, show two runs in the report, and quote the output 
   nothing. Keep the sample away from the user's files, staged changes, and commits, and
   delete it at the end.
 
-For a test of the project's code, the mistake is in the code. Get the failing run as step 4 of
-the Execution Sequence in `${CLAUDE_PLUGIN_ROOT}/agents/engineer.md` says.
+A test of the project's code is the one exception, because the mistake is in the code. Use no
+sample for it. Get the failing run as step 4 of the Execution Sequence in
+`${CLAUDE_PLUGIN_ROOT}/agents/engineer.md` says, which also puts the fix back.
 
 If you cannot show one of them, say which one, and call the check **not proven**.
 
