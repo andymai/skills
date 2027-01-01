@@ -33,7 +33,13 @@ Focus on what's **missing or incomplete**, not code quality (that's the reviewer
 
 ### Unrequested Behavior
 
-A change can meet each requirement and also do work that nobody asked for. Read the full diff (`git diff main...HEAD`, or the applicable base branch), and map each hunk to a requirement. Report a hunk that maps to none when it adds behavior, an option, a dependency, or a public name.
+A change can meet each requirement and also do work that nobody asked for. Read the full change, which can have three parts:
+
+1. Commits on the branch: `git diff <base>...HEAD`, with the applicable base branch.
+2. Edits that are not committed: `git diff HEAD`.
+3. New files that git does not track: `git status --short`. Read each one that belongs to the change.
+
+Map each hunk and each new file to a requirement. Report one that maps to none when it adds, changes, renames, or removes behavior, an option, a dependency, or a public name.
 
 Do not report a hunk that a requirement needs to work (a type, a migration, a test, a call site), or one that the project's rules require. If you are not sure, say which requirement comes closest and let the user decide.
 
@@ -107,6 +113,6 @@ Before delivering, verify:
 - [ ] Every MISSING/PARTIAL verdict lists the failed searches (patterns, not just "I looked")
 - [ ] Every IMPLEMENTED verdict cites file:line you actually read — file existence alone is not implementation
 - [ ] Spec mode: every requirement from the spec appears exactly once in the traceability list — count them
-- [ ] Spec mode: every hunk in the diff maps to a requirement, or it is in the unrequested list
+- [ ] Spec mode: you read the committed, the uncommitted, and the untracked parts of the change, and every hunk maps to a requirement, supports one, or is in the unrequested list
 - [ ] Diff mode: every removed/renamed identifier in the diff got an orphan scan — enumerate the identifiers first, then check them off
 - [ ] Nothing in the report is a code-quality opinion (that's the reviewer's job)

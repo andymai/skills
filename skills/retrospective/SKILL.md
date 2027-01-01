@@ -83,9 +83,11 @@ When the user selects changes, apply only those changes. Follow the `team:agent-
 rules for each rules file, skill, or agent that you change.
 
 For each new automated check, prove that it works before you report it. Run it on the
-current tree, and read that it passes. Then copy the files to a temporary directory
-outside the repo, put the original mistake in the copy, run the check there, and read
-that it fails. A check that you did not see fail can be a check that never fails.
+current tree, and read that it passes. Then make a temporary copy of the whole project
+outside the repo, with its git history, its settings, its dependencies, and your changes.
+Run the check there, and read that it passes, so that the copy itself causes no failure.
+Put the original mistake in the copy, run the check again, and read that its message names
+that mistake. A failure for a different reason, such as a missing file, proves nothing.
 
 Run the project's checks after the last change. Then report each file that you changed
 and the result of the checks. If the user selects nothing, change nothing.
@@ -96,6 +98,6 @@ and the result of the checks. If the user selects nothing, change nothing.
 - [ ] Each mechanical rule goes to an automated check, not to prose.
 - [ ] No candidate adds a line to an always-loaded file when a lower-cost layer can hold it.
 - [ ] Each proposed change names an exact file and exact text.
-- [ ] Each new check passed on the current tree and failed on a copy with the mistake.
+- [ ] Each new check passed on a clean copy, and then failed on that copy because of the mistake.
 - [ ] You changed no file before the user selected a change, and you changed only what
   the user selected.

@@ -170,15 +170,15 @@ These are categories that reviewers consistently flag in projects that touch the
 
 First list the surfaces that the diff touches. Then use only the lines for those surfaces. Trace each value from the request to the place that uses it, and do not report a case that an existing check already stops.
 
-- **Object access**: the query itself limits the rows to the signed-in user or team. A check only in middleware is not sufficient. For a nested object, the code also checks the parent. The user ID, the team ID, and the role come from the session, never from the body or a header.
+- **Object access**: the query itself limits the rows to the signed-in user or team. A check only in middleware is not sufficient. For a nested object, the code also checks the parent. The user ID, the team ID, and the role come from a session or a token that the server verified, never from a value that the caller can set, such as a body field or a plain header.
 - **Object that belongs to another user**: the response is the same as for an object that does not exist (usually 404), so that a caller cannot find valid IDs.
 - **Writes**: the code names the fields that a caller can set. A raw request body does not go to a create or update call.
 - **Sign-in, tokens, webhooks**: a missing secret, a bad signature, or an unknown role refuses the request. There is no fallback secret. The code compares a secret or a signature in constant time. A limit applies to repeated attempts.
-- **A URL that the server fetches**: an allowlist of hosts. Without one, the code rejects private, loopback, link-local, and metadata addresses after the DNS lookup, and again on each redirect.
+- **A URL that the server fetches**: an allowlist of hosts. Without one, the code rejects private, loopback, link-local, and metadata addresses for each address that the DNS lookup returns. It then connects to the address that it checked, because a second lookup can give a different one. It does both again on each redirect.
 - **A redirect target**: a path on the same site, or an exact match in an allowlist. `//host` and `/\host` are not paths on the same site.
-- **Uploads and archives**: a size limit, a type check on the content, a name that the server makes, and a check that each archive entry stays in the target folder.
+- **Uploads and archives**: a size limit, a type check on the content, a name that the server makes, and a check that each archive entry stays in the target folder. The code rejects symbolic links and hard links in an archive, or checks where they point.
 - **Errors and logs**: the response has no stack trace, query, or internal path. The logs have no token or password.
-- **Tests**: a new or changed route has a test that it refuses a caller who is not signed in, a signed-in caller who does not own the object, and a field that is not allowed. A missing one is a finding. Skip a case that the route cannot have.
+- **Tests**: if the project tests its routes, a new or changed route has a test for each refusal that applies to it. A route that needs a sign-in refuses a caller who is not signed in. A route to an object of a user refuses a signed-in caller who does not own it. A route that accepts fields rejects or ignores one that the caller must not set. A public route needs only the last one.
 
 ## Pre-existing Issues
 
