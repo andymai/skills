@@ -80,9 +80,15 @@ and end your turn.
 ## 6. Apply what the user selects
 
 When the user selects changes, apply only those changes. Follow the `team:agent-docs`
-rules for each rules file, skill, or agent that you change. Run the project's checks
-after the last change. Then report each file that you changed and the result of the
-checks. If the user selects nothing, change nothing.
+rules for each rules file, skill, or agent that you change.
+
+For each new automated check, prove that it works before you report it. Run it on the
+current tree, and read that it passes. Then copy the files to a temporary directory
+outside the repo, put the original mistake in the copy, run the check there, and read
+that it fails. A check that you did not see fail can be a check that never fails.
+
+Run the project's checks after the last change. Then report each file that you changed
+and the result of the checks. If the user selects nothing, change nothing.
 
 ## Final self-check
 
@@ -90,5 +96,6 @@ checks. If the user selects nothing, change nothing.
 - [ ] Each mechanical rule goes to an automated check, not to prose.
 - [ ] No candidate adds a line to an always-loaded file when a lower-cost layer can hold it.
 - [ ] Each proposed change names an exact file and exact text.
+- [ ] Each new check passed on the current tree and failed on a copy with the mistake.
 - [ ] You changed no file before the user selected a change, and you changed only what
   the user selected.

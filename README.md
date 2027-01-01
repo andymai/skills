@@ -40,7 +40,7 @@ To work on the plugin itself, load a clone for one session with `claude --plugin
 | **debugger**       | Investigate a bug: reproduce it, fix all layers, and use only real dependencies | Opus   |                 |
 | **reviewer**       | Review code, and report only findings with a confidence of 60 or more | Opus   | read-only       |
 | **researcher**     | Explore codebases, compare technologies, gather information   | Opus   | read-only       |
-| **gap-finder**     | Verify that implementations match specs, and find missing requirements | Opus   | read-only       |
+| **gap-finder**     | Verify that implementations match specs, and find missing requirements and changes that nobody asked for | Opus   | read-only       |
 | **optimizer**      | Simplify and refactor recently changed code, with no change in behavior | Sonnet |                 |
 
 For planning, use plan mode or Claude Code's built-in Plan agent. For a security review, use the built-in `/security-review`.
@@ -116,10 +116,13 @@ Claude can also start a command on its own when your request matches the command
 
 ## Credits
 
-Five skills adapt ideas from two MIT-licensed projects. The text in this repo is new. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) has the license notices.
+Five skills and four agents adapt ideas from four open source projects. The text in this repo is new. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) has the license notices.
 
 - **interview**: the decision rounds come from `grilling` in [mattpocock/skills](https://github.com/mattpocock/skills). The restatement and the explicit confirmation come from `interview-me` in [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills).
 - **agent-docs**, **handoff**, **retrospective**, **tickets**: from `writing-for-agents`, `handoff`, `retro`, and `to-tickets` in [mattpocock/skills](https://github.com/mattpocock/skills).
+- **debugger** and the unrequested behavior part of **gap-finder**: from `diagnosing-bugs` and `code-review` in [mattpocock/skills](https://github.com/mattpocock/skills).
+- The access rules in **reviewer** and **engineer**: from [BehiSecc/VibeSec-Skill](https://github.com/BehiSecc/VibeSec-Skill).
+- The proof for a new check in **retrospective**: from `ce-compound` in [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin).
 
 For Obsidian syntax, Bases, Canvas, and the Obsidian CLI, install the official [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) plugin. The **obsidian-project** skill uses its skills when they are present.
 
