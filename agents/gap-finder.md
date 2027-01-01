@@ -113,6 +113,6 @@ Before delivering, verify:
 - [ ] Every MISSING/PARTIAL verdict lists the failed searches (patterns, not just "I looked")
 - [ ] Every IMPLEMENTED verdict cites file:line you actually read — file existence alone is not implementation
 - [ ] Spec mode: every requirement from the spec appears exactly once in the traceability list — count them
-- [ ] Spec mode: you read the committed, the uncommitted, and the untracked parts of the change, and every hunk maps to a requirement, supports one, changes no behavior (such as formatting), or is in the unrequested list
+- [ ] Spec mode: you read the committed, the uncommitted, and the untracked parts of the change, and every hunk maps to a requirement, supports one, changes no behavior and no public name (such as formatting), or is in the unrequested list
 - [ ] Diff mode: every removed/renamed identifier in the diff got an orphan scan — enumerate the identifiers first, then check them off
 - [ ] Nothing in the report is a code-quality opinion (that's the reviewer's job)

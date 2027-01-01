@@ -83,13 +83,15 @@ When the user selects changes, apply only those changes. Follow the `team:agent-
 rules for each rules file, skill, or agent that you change.
 
 For each new automated check, prove that it works before you report it. Run it on the
-current tree, and read that it passes. Then use `git clone` to make a temporary copy of
-the project outside the repo. Apply your changes to it, and install the dependencies that
-the check needs. A clone has its own git data, and it leaves out untracked files such as
-`.env`. Run the check there, and read that it passes, so that the copy itself causes no
-failure. Put the original mistake in the copy, run the check again, and read that its
-message names that mistake. A failure for a different reason, such as a missing file,
-proves nothing. Delete the copy at the end, also when the proof fails.
+current tree, and read that it passes. Then use `git clone
+--recurse-submodules` to make a temporary copy of the project outside the repo. If the
+project does not use git, copy its folder without the secrets. Apply every uncommitted
+change of the project to the copy, which includes the fix from the session, and install
+the dependencies that the check needs. Run the check there, and read that it passes, so
+that the copy itself causes no failure. Put the original mistake in the copy, run the
+check again, and read that its message names that mistake. A failure for a different
+reason, such as a missing file, proves nothing. Delete the copy at the end, also when the
+proof fails.
 
 Run the project's checks after the last change. Then report each file that you changed
 and the result of the checks. If the user selects nothing, change nothing.
