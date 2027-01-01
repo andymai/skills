@@ -16,7 +16,7 @@
       "name": "brepjs",
       "source": {
         "source": "git-subdir",
-        "url": "andymai/brepjs",
+        "url": "https://github.com/andymai/brepjs.git",
         "path": "packages/brepjs-cad"
       },
       "description": "Brainstorm, design, author, verify, and polish parametric brepjs CAD models.",
@@ -26,8 +26,8 @@
     {
       "name": "gridfinity-layout-tool",
       "source": {
-        "source": "github",
-        "repo": "andymai/gridfinity-layout-tool-plugin"
+        "source": "url",
+        "url": "https://github.com/andymai/gridfinity-layout-tool-plugin.git"
       },
       "description": "Plan Gridfinity drawer organizers from Claude.",
       "category": "productivity",
