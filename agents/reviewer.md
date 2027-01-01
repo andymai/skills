@@ -176,7 +176,7 @@ First list the surfaces that the diff touches. Then use only the lines for those
 - **Sign-in, tokens, webhooks**: a missing secret, a bad signature, or an unknown role refuses the request. There is no fallback secret. The code compares a secret or a signature in constant time. A limit applies to repeated attempts.
 - **A URL that the server fetches**: an allowlist of hosts. Without one, the code rejects private, loopback, link-local, and metadata addresses for each address that the DNS lookup returns. It then connects to the address that it checked, because a second lookup can give a different one. It does both again on each redirect.
 - **A redirect target**: a path on the same site, or an exact match in an allowlist. `//host` and `/\host` are not paths on the same site.
-- **A file path from a user**: the code resolves the path, and then checks that the result is in the permitted folder.
+- **A file path from a user**: the code resolves the path and its symbolic links, checks that the result is in the permitted folder, and then opens that same resolved path.
 - **Uploads and archives**: a size limit, a type check on the content, a name that the server makes, and a check that each archive entry stays in the target folder. The code rejects symbolic links and hard links in an archive, or checks where they point.
 - **Errors and logs**: the response has no stack trace, query, or internal path. The logs have no token or password.
 - **Tests**: if the project tests its routes, read the **Refusals** rule in `${CLAUDE_PLUGIN_ROOT}/agents/engineer.md`. Report each refusal in it that applies to a new or changed route and has no test.

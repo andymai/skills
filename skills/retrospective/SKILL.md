@@ -89,9 +89,11 @@ file, proves nothing.
 
 - **The check is a test of the project's code**: follow step 4 of the Execution Sequence in
   `${CLAUDE_PLUGIN_ROOT}/agents/engineer.md`. It says how to undo a fix and put it back.
-- **The check is a lint rule, a hook, or a CI job**: write the mistake in one new temporary
-  file that the check reads. Delete that file in a separate command, which runs also when
-  the check fails, and make sure that `git status` does not show it.
+- **The check is a lint rule or a CI job**: write the mistake in one new temporary file that
+  the check reads, run the check again, and read the message. Then delete the file in a
+  separate command, which runs also when the check fails, and make sure that it is gone.
+- **The check is a hook**: give the hook script the input that it gets from the tool, with
+  the original command or path in it. Do not run that command.
 - **You cannot give the check that mistake**: say in the report that it is not proven.
 
 Run the project's checks after the last change. Then report each file that you changed
