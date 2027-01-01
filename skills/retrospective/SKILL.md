@@ -83,15 +83,12 @@ When the user selects changes, apply only those changes. Follow the `team:agent-
 rules for each rules file, skill, or agent that you change.
 
 For each new automated check, prove that it works before you report it. Run it on the
-current tree, and read that it passes. Then use `git clone
---recurse-submodules` to make a temporary copy of the project in a new private directory
-(`mktemp -d`) outside the repo. If the project does not use git, copy its folder. Apply
-every uncommitted change of the project to the copy, which includes the fix from the
-session, but leave out files with secrets, such as `.env`. Install the dependencies that
-the check needs. Run the check there, and read that it passes, so that the copy itself
-causes no failure. Put the original mistake in the copy, run the check again, and read
-that its message names that mistake. A failure for a different reason, such as a missing
-file, proves nothing. Delete the copy at the end, also when the proof fails.
+current tree, and read that it passes. Then give it the original mistake, and read that
+its message names that mistake. Use the smallest input that has the mistake: a test case
+for the rule, or one new temporary file that the check reads. Do not put the mistake in an
+existing file. Delete the temporary file at the end. A failure for a different reason,
+such as a missing file, proves nothing. If you cannot give the check such an input, say in
+the report that the check is not proven.
 
 Run the project's checks after the last change. Then report each file that you changed
 and the result of the checks. If the user selects nothing, change nothing.
@@ -102,6 +99,7 @@ and the result of the checks. If the user selects nothing, change nothing.
 - [ ] Each mechanical rule goes to an automated check, not to prose.
 - [ ] No candidate adds a line to an always-loaded file when a lower-cost layer can hold it.
 - [ ] Each proposed change names an exact file and exact text.
-- [ ] Each new check passed on a clean copy, and then failed on that copy because of the mistake.
+- [ ] Each new check passed on the current tree and failed because of the original mistake, or the
+  report says that it is not proven.
 - [ ] You changed no file before the user selected a change, and you changed only what
   the user selected.
