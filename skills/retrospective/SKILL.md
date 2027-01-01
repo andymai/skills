@@ -82,18 +82,22 @@ and end your turn.
 When the user selects changes, apply only those changes. Follow the `team:agent-docs`
 rules for each rules file, skill, or agent that you change.
 
-For each new automated check, prove that it works before you report it:
+For each new automated check, prove that it works before you report it. For a test of the
+project's code, follow step 4 of the Execution Sequence in
+`${CLAUDE_PLUGIN_ROOT}/agents/engineer.md`. For a lint rule, a hook, or a CI job, do this:
 
-1. Run it on the current tree, and read that it passes.
-2. Give it the original mistake in the form that it reads: a temporary file, a staged
-   change, or the input that a hook gets from a tool. For a test of the project's code,
-   follow step 4 of the Execution Sequence in `${CLAUDE_PLUGIN_ROOT}/agents/engineer.md`.
-3. Run it again, and read that its message names the mistake. A failure for a different
-   reason, such as a missing file, proves nothing.
-4. Remove the mistake, also when a step fails, and make sure that the files and the staged
-   changes are the same as before.
+1. Run the check on the current tree, and read that it passes.
+2. Make a small sample in a new private directory outside the repo (`mktemp -d`): the
+   files that the check needs, and no secrets. If the check reads git data, run `git init`
+   and stage the files there. Run the check on the sample, and read that it passes.
+3. Put the original mistake in the sample, run the check again, and read that its message
+   names the mistake. A failure for a different reason, such as a missing file, proves
+   nothing.
+4. Delete the sample, also when a step fails.
 
-If you cannot do this, say in the report that the check is not proven.
+Start the script of the check directly. For a hook that reads a tool call, give the script
+that input as text. Do not run the tool call, and do not use `git commit` to start a hook.
+If you cannot do these steps, say in the report that the check is not proven.
 
 Run the project's checks after the last change. Then report each file that you changed
 and the result of the checks. If the user selects nothing, change nothing.
