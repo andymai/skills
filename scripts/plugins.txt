@@ -1,0 +1,10 @@
+# Plugins that scripts/setup.sh installs, one for each line: <plugin>@<marketplace>
+#
+# A plugin from another marketplace also needs the repo of that marketplace:
+#   <plugin>@<marketplace> <owner>/<repo>
+#
+# This repo is public. Do not list a private or a company plugin here.
+
+team@andymai
+brepjs@andymai
+gridfinity-layout-tool@andymai
