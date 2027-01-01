@@ -83,12 +83,16 @@ When the user selects changes, apply only those changes. Follow the `team:agent-
 rules for each rules file, skill, or agent that you change.
 
 For each new automated check, prove that it works before you report it. Run it on the
-current tree, and read that it passes. Then give it the original mistake, and read that
-its message names that mistake. Use the smallest input that has the mistake: a test case
-for the rule, or one new temporary file that the check reads. Do not put the mistake in an
-existing file. Delete the temporary file at the end. A failure for a different reason,
-such as a missing file, proves nothing. If you cannot give the check such an input, say in
-the report that the check is not proven.
+current tree, and read that it passes. Then read that it fails because of the original
+mistake, with a message that names it. A failure for a different reason, such as a missing
+file, proves nothing.
+
+- **The check is a test of the project's code**: follow step 4 of the Execution Sequence in
+  `${CLAUDE_PLUGIN_ROOT}/agents/engineer.md`. It says how to undo a fix and put it back.
+- **The check is a lint rule, a hook, or a CI job**: write the mistake in one new temporary
+  file that the check reads. Delete that file in a separate command, which runs also when
+  the check fails, and make sure that `git status` does not show it.
+- **You cannot give the check that mistake**: say in the report that it is not proven.
 
 Run the project's checks after the last change. Then report each file that you changed
 and the result of the checks. If the user selects nothing, change nothing.
