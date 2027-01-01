@@ -80,9 +80,24 @@ and end your turn.
 ## 6. Apply what the user selects
 
 When the user selects changes, apply only those changes. Follow the `team:agent-docs`
-rules for each rules file, skill, or agent that you change. Run the project's checks
-after the last change. Then report each file that you changed and the result of the
-checks. If the user selects nothing, change nothing.
+rules for each rules file, skill, or agent that you change.
+
+For each new automated check, show two runs in the report, and quote the output of each:
+
+- A run on the current tree, which passes.
+- A run on a temporary sample with the original mistake, which fails with a message that
+  names the mistake. A failure for a different reason, such as a missing file, proves
+  nothing. Keep the sample away from the user's files, staged changes, and commits, and
+  delete it at the end.
+
+A test of the project's code is the one exception, because the mistake is in the code. Use no
+sample for it. Get the failing run as step 4 of the Execution Sequence in
+`${CLAUDE_PLUGIN_ROOT}/agents/engineer.md` says, which also puts the fix back.
+
+If you cannot show one of them, say which one, and call the check **not proven**.
+
+Run the project's checks after the last change. Then report each file that you changed
+and the result of the checks. If the user selects nothing, change nothing.
 
 ## Final self-check
 
@@ -90,5 +105,6 @@ checks. If the user selects nothing, change nothing.
 - [ ] Each mechanical rule goes to an automated check, not to prose.
 - [ ] No candidate adds a line to an always-loaded file when a lower-cost layer can hold it.
 - [ ] Each proposed change names an exact file and exact text.
+- [ ] The report quotes a pass and a failure for each new check, or calls it not proven.
 - [ ] You changed no file before the user selected a change, and you changed only what
   the user selected.

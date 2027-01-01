@@ -159,11 +159,27 @@ These are categories that reviewers consistently flag in projects that touch the
 - **A11y (browser/UI projects)**: interactive controls without focus-visible indicators, `aria-*` attributes without matching keyboard handlers, missing `prefers-reduced-motion` overrides on transform/opacity animations, color-only state indication, missing `alt` text, click targets <44 px on touch.
 - **i18n key completeness (localized projects)**: a new string added to one locale file but not the others; a removed key still referenced in a translation; a key whose value was changed in the source but not in dependent locales. The project usually has an `i18n-check`-style script — verify the diff would pass it before approving.
 - **CSP and browser security headers (web apps with CSP)**: new third-party scripts/iframes that need a CSP entry; inline event handlers or `eval`-using dependencies that violate `unsafe-eval`; new fonts/images served from CDNs not in the directive list; `target="_blank"` external links without `rel="noopener noreferrer"`.
+- **Access and untrusted input**: use Section 14.
 - **Defense in depth on user input**: code that reads from a sanitized payload but logs/persists the raw request; allowlists declared but bypassed via a different code path; client-side validation without matching server-side checks.
 - **First-time and empty-state flows**: components that gate their controls on `hasAnyData` / `state.length > 0` — the first user has no data, so they can never create the first item. Trace every UI path with empty initial state.
 - **Doc/code contract drift**: JSDoc/docstrings that claim properties the code doesn't deliver (stable sort order, idempotency, side-effect freedom). If the claim is load-bearing for callers, the code must honor it or the docstring must change.
 - **Feature flag graduation hygiene**: when a flag is graduating from experimental to default-on or removed, the diff should also delete the dead branch, the flag definition, any tests gated on the disabled path, and config entries — leaving the flag string in code after removal becomes dead-key pollution.
 - **Test isolation conventions**: if the project has a `resetAllStores()`, `truncate_tables`, `clearMocks`, or `setUp`/`tearDown` convention, new tests must honor it. Tests that set global/store state without resetting are an inter-test contamination bomb.
+
+### 14. Access & Untrusted Input (only when the diff handles a request, a session, a webhook, or a file, a path, or a URL from a user)
+
+First list the surfaces that the diff touches. Then use only the lines for those surfaces. Trace each value from the request to the place that uses it, and do not report a case that an existing check already stops.
+
+- **Object access**: the query itself limits the rows to the signed-in user or team. A check only in middleware is not sufficient. For a nested object, the code also checks the parent. The user ID, the team ID, and the role come from a session or a token that the server verified, never from a value that the caller can set, such as a body field or a plain header.
+- **Object that belongs to another user**: the response is the same as for an object that does not exist (usually 404), so that a caller cannot find valid IDs.
+- **Writes**: the code names the fields that a caller can set. A raw request body does not go to a create or update call.
+- **Sign-in, tokens, webhooks**: a missing secret, a bad signature, or an unknown role refuses the request. There is no fallback secret. The code compares a secret or a signature in constant time. A limit applies to repeated attempts.
+- **A URL that the server fetches**: an allowlist of hosts. Without one, the code rejects private, loopback, link-local, and metadata addresses for each address that the DNS lookup returns. It then connects to the address that it checked, because a second lookup can give a different one. It does both again on each redirect.
+- **A redirect target**: a path on the same site, or an exact match in an allowlist. `//host` and `/\host` are not paths on the same site.
+- **A file path from a user**: the code resolves the path and its symbolic links, checks that the result is in the permitted folder, and then opens that same resolved path.
+- **Uploads and archives**: a size limit, a type check on the content, a name that the server makes, and a check that each archive entry stays in the target folder. The code rejects symbolic links and hard links in an archive, or checks where they point.
+- **Errors and logs**: the response has no stack trace, query, or internal path. The logs have no token or password.
+- **Tests**: if the project tests its routes, read the **Refusals** rule in `${CLAUDE_PLUGIN_ROOT}/agents/engineer.md`. Report each refusal in it that applies to a new or changed route and has no test.
 
 ## Pre-existing Issues
 
