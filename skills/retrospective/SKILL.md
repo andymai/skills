@@ -90,6 +90,9 @@ For each new automated check, show two runs in the report, and quote the output 
   nothing. Keep the sample away from the user's files, staged changes, and commits, and
   delete it at the end.
 
+For a test of the project's code, the mistake is in the code. Get the failing run as step 4 of
+the Execution Sequence in `${CLAUDE_PLUGIN_ROOT}/agents/engineer.md` says.
+
 If you cannot show one of them, say which one, and call the check **not proven**.
 
 Run the project's checks after the last change. Then report each file that you changed
