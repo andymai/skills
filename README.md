@@ -45,6 +45,8 @@ The script adds the `andymai` marketplace and installs each plugin in `scripts/p
 
 With `--dry-run`, it prints the commands and runs none of them.
 
+If you have `brepjs` or `gridfinity-layout-tool` from another marketplace, uninstall that copy first. Otherwise, Claude Code has two copies of the plugin.
+
 ## Agents
 
 | Agent              | Purpose                                                       | Model  | Features        |

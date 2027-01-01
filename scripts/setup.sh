@@ -20,7 +20,7 @@ case "${1:-}" in
   *) echo "usage: $0 [--dry-run]" >&2; exit 2 ;;
 esac
 
-if ! command -v claude >/dev/null 2>&1; then
+if [ -z "$DRY_RUN" ] && ! command -v claude >/dev/null 2>&1; then
   echo "Claude Code is not installed. See https://code.claude.com/docs/en/overview" >&2
   exit 1
 fi
@@ -34,8 +34,9 @@ failed=""
 added=" "
 add_market() { # <name> <owner/repo>
   case "$added" in *" $1 "*) return 0 ;; esac
+  run claude plugin marketplace add "$2" && run claude plugin marketplace update "$1" || return 1
+  # Only a marketplace that is ready goes in the list, so the next plugin tries a failed one again.
   added="$added$1 "
-  run claude plugin marketplace add "$2" && run claude plugin marketplace update "$1"
 }
 
 while read -r plugin repo _ || [ -n "${plugin:-}" ]; do
@@ -61,5 +62,9 @@ done
 if [ -n "$failed" ]; then
   echo "Not installed:$failed" >&2
   exit 1
+fi
+if [ -n "$DRY_RUN" ]; then
+  echo "Dry run: nothing changed."
+  exit 0
 fi
 echo "Done. Start a new Claude Code session, or run /reload-plugins."
