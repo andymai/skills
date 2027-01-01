@@ -178,7 +178,7 @@ First list the surfaces that the diff touches. Then use only the lines for those
 - **A redirect target**: a path on the same site, or an exact match in an allowlist. `//host` and `/\host` are not paths on the same site.
 - **Uploads and archives**: a size limit, a type check on the content, a name that the server makes, and a check that each archive entry stays in the target folder. The code rejects symbolic links and hard links in an archive, or checks where they point.
 - **Errors and logs**: the response has no stack trace, query, or internal path. The logs have no token or password.
-- **Tests**: if the project tests its routes, a new or changed route has a test for each refusal that applies to it. A route that needs a sign-in refuses a caller who is not signed in. A route to an object of a user refuses a signed-in caller who does not own it. A route that accepts fields rejects or ignores one that the caller must not set. A public route needs only the last one.
+- **Tests**: if the project tests its routes, read the **Refusals** rule in `${CLAUDE_PLUGIN_ROOT}/agents/engineer.md`. Report each refusal in it that applies to a new or changed route and has no test.
 
 ## Pre-existing Issues
 
